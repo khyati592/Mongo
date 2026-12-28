@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Application</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Chat Application</h1>
+        <form action="/chats/new" method="GET">
+            <button class="new-chat-button">New Chat</button>
+        </form>
+        <br>
+        <div id="chat-box">
+            <% chats.forEach(chat => { %>
+                <div class="chat-message">
+                   <p>FROM: <strong>  <%= chat.from %></strong> </p>
+                   <p>TO: <strong><%= chat.to %></strong></p>
+                   <div class="message">
+                       <p>MESSAGE: <%= chat.msg %></p>
+                       <form method="GET" action ="/chats/<%= chat._id %>/edit">
+                        <button>EDIT</button>
+                       </form>
+                       <br>
+                       <form method="POST" action="/chats/<%= chat._id %>?_method=DELETE">
+                           <button>DELETE</button>
+                       </form>
+                   </div>
+                   <!--first convert it to string then split by using spaces separator it will become an array eg:(abc 123 sun)
+                   will become[abc,123,sun] then use the 4th index element which is time and now slice from sun to year (0,4) then join
+                   them by using space separotor then it will become like abc 123 without any commas -->
+                   <p> <%= chat.timestamp.toString().split(" ")[4] %> <br> 
+                      <%= chat.timestamp.toString().split(" ").slice(0,4).join(" ") %> </p>
+                   <hr>
+                </div>
+            <% }) %>
+        </div>
+      
+  
+</body>
+</html>

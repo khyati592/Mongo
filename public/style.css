@@ -1,0 +1,51 @@
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid lightblue;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+
+h1 {
+    text-align: center;
+}
+
+#chat-box {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    height: 300px;
+    overflow-y: scroll;
+}
+
+.chat-message {
+    margin-bottom: 10px;
+    background-color: aliceblue;
+}
+
+.chat-message p {
+    margin: 5px 0;
+}
+.message{
+    background-color:dodgerblue;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+.new-chat-button {
+    background-color: dodgerblue;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 18rem;
+}
+.mg{
+    display: flex;
+   gap :5px;
+   flex-direction: column; 
+    align-items: flex-start;
+}
