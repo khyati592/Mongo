@@ -112,7 +112,12 @@ app.get("/chats/:id/edit",async(req,res) =>{
   }
 });
 
-app.put("/chats/:id", async (req, res) => {
+function asyncWrap(fn){
+  return function(req, res, next){
+    fn(req, res, next).catch(err => next(err));
+  }
+}
+app.put("/chats/:id", asyncWrap(async (req, res) => {
   try {
     let { id } = req.params;
     let { msg } = req.body;
@@ -121,10 +126,10 @@ app.put("/chats/:id", async (req, res) => {
   } catch (error) {
     return next(new ExpressError("Failed to update chat", 400));
   }
-});
+}));
 
 //delete route /chats/:id
-app.delete("/chats/:id", async (req, res) => {
+app.delete("/chats/:id", asyncWrap(async(req, res) => {
   try {
     let { id } = req.params;
     await Chat.findByIdAndDelete(id);
@@ -132,7 +137,7 @@ app.delete("/chats/:id", async (req, res) => {
   } catch (error) {
     return next(new ExpressError("Failed to delete chat", 400));
   }
-});
+}));
 
 
 app.get("/",(req,res) =>{
