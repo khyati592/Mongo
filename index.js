@@ -5,6 +5,8 @@ const path = require("path");
 const chat = require("./models/chat.js");
 const Chat = require("./models/chat.js");
 const methodOverride = require("method-override");
+const ExpressError = require("./ExpressError");
+
 
 app.use(methodOverride("_method"));
 
@@ -62,8 +64,21 @@ async function main() {
 
 //index route
 app.get("/chats", async (req, res) => {
-let chats = await Chat.find({});
-res.render("index", { chats });
+  try {
+    let chats = await Chat.find({});
+    res.render("index", { chats });
+  } catch (error) {
+    return next(new ExpressError("Failed to retrieve chats", 500));
+  }
+});
+
+//new-show route
+app.get("/chats/:id",async(req,res) =>{
+  let{id} = req.params;
+  let chat = await Chat.findById(id);
+  if(!chat)
+    return next(new ExpressError("Chat not found", 404));
+  res.render("edit.ejs", { chat });
 });
 
 //new &create route get /chat/new then post /chat
@@ -73,35 +88,64 @@ app.get("/chats/new", (req, res) => {
 
 //create route post /chat
 app.post("/chats", async (req, res) => {
-  const { from, to, msg } = req.body;
-  const newchat = new Chat({ from, to, msg,timestamp: new Date()});
-  await newchat.save()
-  .then((res)=> console.log("new chat saved"))
-  .catch((err) => console.log(err));
-
-  res.redirect("/chats");
+  try{
+    const { from, to, msg } = req.body;
+    const newchat = new Chat({ from, to, msg,timestamp: new Date()});
+    await newchat.save()
+    res.redirect("/chats");
+  }
+   catch (error) {
+    return next(new ExpressError("Failed to create chat", 400));
+  }
 });
 
 //edit &update route GET /chats/:id/edit and then PUT /chats/:id
 app.get("/chats/:id/edit",async(req,res) =>{
-  let{id} = req.params;
-  let chat = await Chat.findById(id);
-  res.render("edit.ejs", { chat });
+  try{
+    let{id} = req.params;
+    let chat = await Chat.findById(id);
+    if(!chat)
+      return next(new ExpressError("Chat not found", 404));
+    res.render("edit.ejs", { chat });
+  } catch (error) {
+    return next(new ExpressError("Failed to retrieve chat", 500));
+  }
 });
 
 app.put("/chats/:id", async (req, res) => {
-  let { id } = req.params;
-  let { msg } = req.body;
-  await Chat.findByIdAndUpdate(id, { msg }, { runValidators: true , new: true }); //new to print updated value
-  res.redirect("/chats");
+  try {
+    let { id } = req.params;
+    let { msg } = req.body;
+    await Chat.findByIdAndUpdate(id, { msg }, { runValidators: true , new: true }); //new to print updated value
+    res.redirect("/chats");
+  } catch (error) {
+    return next(new ExpressError("Failed to update chat", 400));
+  }
 });
 
 //delete route /chats/:id
 app.delete("/chats/:id", async (req, res) => {
-  let { id } = req.params;
-  await Chat.findByIdAndDelete(id);
-  res.redirect("/chats");
+  try {
+    let { id } = req.params;
+    await Chat.findByIdAndDelete(id);
+    res.redirect("/chats");
+  } catch (error) {
+    return next(new ExpressError("Failed to delete chat", 400));
+  }
 });
+
+
+app.get("/",(req,res) =>{
+  res.send("Welcome to the Chat App");
+});
+
+//error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  const { statusCode = 500, message = "Something went wrong" } = err;
+  res.status(statusCode).render("error", { message });
+});
+
 
 app.listen(8080, () => {
   console.log("Server is running on port 8080");
